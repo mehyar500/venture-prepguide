@@ -95,7 +95,7 @@ def main():
     if os.path.isdir(STAGE_DIR):
         shutil.rmtree(STAGE_DIR)
     shutil.copytree(PWA_DIR, STAGE_DIR,
-                    ignore=shutil.ignore_patterns(".DS_Store", "media-generation-*.json", "*.webp"))
+                    ignore=shutil.ignore_patterns(".DS_Store", "media-generation-*.json"))
     # never ship a wrangler.toml with [vars] from here
     stray = os.path.join(STAGE_DIR, "wrangler.toml")
     if os.path.exists(stray):
