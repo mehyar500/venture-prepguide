@@ -382,3 +382,7 @@ footer { border-top: 1px solid var(--line); margin-top: 64px; }
 footer .inner { max-width: var(--maxw); margin: 0 auto; padding: 28px 20px; color: var(--muted); font-size: 13px; display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
 footer a { color: var(--muted); }
 footer a:hover { color: var(--accent); }
+
+/* Free-claim consent (free sweep, 2026-12-01) */
+.buy-form .consent, .buy-form-final .consent { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--muted); margin: 10px 0; text-align: left; cursor: pointer; }
+.buy-form .consent input, .buy-form-final .consent input { margin-top: 3px; }

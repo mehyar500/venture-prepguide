@@ -1,7 +1,12 @@
-/* PrepGuide app.js — intake, teaser, checkout. Vanilla, no build step. */
+/* PrepGuide app.js — intake, teaser, free claim + legacy checkout.
+ * FREE since 2026-12-01 (free sweep): FREE_MODE on — the buy forms are free
+ * claim forms posting to /api/prepguide/free (email capture gate). The paid
+ * Stripe checkout path below is kept intact behind the flag for reversal. */
 (function () {
   "use strict";
 
+  var FREE_MODE = true;
+  var FREE_URL = "/api/prepguide/free";
   var CHECKOUT_URL = "https://mehyar.us/api/pay/checkout";
   var PRODUCT_ID = "prepguide-playbook";
 
@@ -93,7 +98,7 @@
           var d = res.body;
           if (!d.ok) {
             var msg = d.error === "rate_limited"
-              ? "You've hit the free preview limit for today — try again tomorrow, or unlock the full playbook below."
+              ? "You've hit the free preview limit for today — try again tomorrow, or claim the full free playbook below."
               : "Couldn't build the checklist just now — please try again.";
             setStatus(teaserStatus, "error", msg);
             return;
@@ -110,7 +115,60 @@
     });
   }
 
-  // ---------- checkout (wires every form.buy-form on the page) ----------
+  // ---------- free claim (FREE_MODE: wires every form.buy-form) ----------
+  function wireFreeForm(form) {
+    var emailEl = form.querySelector(".buy-email");
+    var consentEl = form.querySelector(".buy-consent");
+    var btn = form.querySelector(".buy-btn");
+    var statusEl = form.querySelector(".buy-status");
+    if (!emailEl || !btn || !statusEl) return;
+    form.addEventListener("submit", function (e) {
+      e.preventDefault();
+      var email = (emailEl.value || "").trim();
+      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+        setStatus(statusEl, "error", "Enter your email so we can deliver your playbook.");
+        emailEl.focus();
+        return;
+      }
+      if (consentEl && !consentEl.checked) {
+        setStatus(statusEl, "error", "Please tick the consent box so we can email you your playbook.");
+        consentEl.focus();
+        return;
+      }
+      btn.disabled = true;
+      setStatus(statusEl, "busy", "Claiming your free playbook…");
+      var payload = readIntake();
+      payload.email = email;
+      payload.consent = consentEl ? !!consentEl.checked : true;
+      fetch(FREE_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      })
+        .then(function (r) { return r.json().then(function (d) { return { status: r.status, body: d }; }); })
+        .then(function (res) {
+          var d = res.body;
+          if (!d.ok || !d.token) {
+            btn.disabled = false;
+            var msg = d.error === "rate_limited"
+              ? "You've hit today's free limit — please try again tomorrow."
+              : d.error === "consent_required"
+                ? "Please tick the consent box so we can email you your playbook."
+                : "Couldn't claim your playbook just now — please try again.";
+            setStatus(statusEl, "error", msg);
+            return;
+          }
+          setStatus(statusEl, "busy", "Yours — building your playbook…");
+          window.location.href = d.success_url || ("/success.html?token=" + encodeURIComponent(d.token) + "&free=1");
+        })
+        .catch(function () {
+          btn.disabled = false;
+          setStatus(statusEl, "error", "Network hiccup — please try again.");
+        });
+    });
+  }
+
+  // ---------- paid checkout (kept behind FREE_MODE for reversal) ----------
   function wireBuyForm(form) {
     var emailEl = form.querySelector(".buy-email");
     var btn = form.querySelector(".buy-btn");
@@ -155,7 +213,7 @@
     });
   }
 
-  document.querySelectorAll("form.buy-form").forEach(wireBuyForm);
+  document.querySelectorAll("form.buy-form").forEach(FREE_MODE ? wireFreeForm : wireBuyForm);
 
   var FRIENDLY = {
     invalid_email: "That email doesn't look right — double-check it?",

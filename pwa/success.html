@@ -38,13 +38,13 @@
   <div class="centered">
     <div class="check">📕</div>
     <h1>Your playbook is on its way.</h1>
-    <p class="hero-sub" id="page-sub">Payment confirmed — now we're building your personalized PDF. This usually takes a few minutes.</p>
+    <p class="hero-sub" id="page-sub">We're building your personalized PDF. This usually takes a few minutes.</p>
 
     <div class="status-card" id="status-card">
       <div class="row" id="status-row">
         <div class="spinner" id="spinner"></div>
-        <div><strong id="status-title">Confirming your payment…</strong>
-        <div class="progress-note" id="status-note">Hang tight — checking with Stripe.</div></div>
+        <div><strong id="status-title">Building your playbook…</strong>
+        <div class="progress-note" id="status-note">Hang tight — personalizing every section for your household.</div></div>
       </div>
       <div id="action-zone" style="margin-top:18px" hidden></div>
     </div>
@@ -66,6 +66,7 @@
   "use strict";
   var qs = new URLSearchParams(window.location.search);
   var token = (qs.get("token") || qs.get("access_token") || "").trim();
+  var isFree = qs.get("free") === "1";
   var title = document.getElementById("status-title");
   var note = document.getElementById("status-note");
   var spinner = document.getElementById("spinner");
@@ -93,14 +94,14 @@
   }
 
   if (!token || token.length < 16) {
-    setError("We couldn't find your order.", "This page needs the private link from your receipt email — check your inbox and click it again.");
+    setError("We couldn't find your order.", "This page needs the private link from your email — check your inbox and click it again.");
     return;
   }
 
   var PAY_STATUS = "https://mehyar.us/api/pay/status?token=" + encodeURIComponent(token);
   var PG_STATUS = "/api/prepguide/status?token=" + encodeURIComponent(token);
   var started = Date.now();
-  var PAY_TIMEOUT = 120000;   // 2 min waiting for Stripe webhook
+  var PAY_TIMEOUT = 120000;   // 2 min waiting for the hub confirmation
   var BUILD_TIMEOUT = 600000; // 10 min for the playbook build
 
   function poll(url, ok) {
@@ -109,14 +110,14 @@
       .then(function (res) { return ok(res); });
   }
 
-  // Phase 1: wait for the payment to land.
+  // Phase 1 (paid path only): wait for the hub confirmation to land.
   function waitForPayment() {
-    setBusy("Confirming your payment…", "Hang tight — checking with Stripe.");
+    setBusy("Confirming your order…", "Hang tight — confirming your order.");
     (function tick() {
       poll(PAY_STATUS, function (res) {
         if (res.body && res.body.ok && res.body.paid) { waitForBuild(); return; }
         if (Date.now() - started > PAY_TIMEOUT) {
-          setError("Still waiting on payment confirmation.",
+          setError("Still waiting on confirmation.",
             "If you just paid, give it another minute and refresh. If you were charged and this persists, email info@mehyar.us and we'll sort it out.",
             '<button class="btn btn-ghost" onclick="location.reload()">Refresh</button>');
           return;
@@ -143,14 +144,14 @@
         }
         if (d.ok && d.status === "failed") {
           setError("The build hit a snag.",
-            "Nothing was lost — your payment is confirmed. Tap below and we'll build it again.",
+            isFree ? "Nothing was lost — tap below and we'll build it again." : "Nothing was lost — your order is confirmed. Tap below and we'll build it again.",
             '<button class="btn btn-primary" id="retry-btn">Build my playbook again</button>');
           document.getElementById("retry-btn").addEventListener("click", retryBuild);
           return;
         }
         if (Date.now() - buildStart > BUILD_TIMEOUT) {
           setError("This is taking longer than usual.",
-            "Your payment is confirmed. Tap below to nudge the build, or email info@mehyar.us.",
+            isFree ? "Tap below to nudge the build, or email info@mehyar.us." : "Your order is confirmed. Tap below to nudge the build, or email info@mehyar.us.",
             '<button class="btn btn-primary" id="retry-btn">Check again</button>');
           document.getElementById("retry-btn").addEventListener("click", function () { buildStart = Date.now(); tick(); });
           return;
@@ -170,7 +171,19 @@
     }).finally(function () { waitForBuild(); });
   }
 
-  waitForPayment();
+  // Free claims skip the payment wait entirely: the order already exists
+  // in status 'paid', so kick the build and poll for the PDF.
+  function startFreeBuild() {
+    pageSub.textContent = "Free playbook — no payment needed. We're building your personalized PDF now.";
+    setBusy("Building your playbook…", "Personalizing every section for your household — usually a few minutes.");
+    fetch("/api/prepguide/generate", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ order_token: token }),
+    }).finally(function () { waitForBuild(); });
+  }
+
+  if (isFree) startFreeBuild(); else waitForPayment();
 })();
 </script>
 </body>

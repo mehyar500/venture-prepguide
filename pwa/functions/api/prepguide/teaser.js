@@ -115,7 +115,7 @@ export async function onRequestPost({ request, env }) {
         })),
       })),
       household_label: householdLabel(intake),
-      note: "Free preview — the full $37 playbook adds your water-storage math, 30-day food plan, power-outage playbook, and a prioritized buy list for your budget.",
+      note: "Free preview — the full free playbook adds your water-storage math, 30-day food plan, power-outage playbook, and a prioritized buy list for your budget.",
     });
   } catch (e) {
     console.error("prepguide/teaser failed", e && e.message);
