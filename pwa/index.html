@@ -12,18 +12,18 @@
 <!-- End Google Analytics 4 -->
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>PrepGuide — Personalized survival playbook, free</title>
-<meta name="description" content="Answer 6 questions for a free 72-hour checklist, then get your full survival playbook free: water math, 30-day food plan, power-outage guide. Free with email delivery.">
+<meta name="description" content="Answer 6 questions for a free 72-hour checklist, then get your full survival playbook free: water math, 30-day food plan, power-outage guide. Free with Google sign-in.">
 <link rel="canonical" href="https://prepguide.mehyar.us/">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="PrepGuide">
 <meta property="og:title" content="PrepGuide — Personalized survival playbook, free">
-<meta property="og:description" content="Free personalized 72-hour checklist. Full playbook free: water math, 30-day food plan, power-outage playbook, budget buy list. Calm, practical, no fear.">
+<meta property="og:description" content="Free personalized 72-hour checklist. Your first 2 full playbooks are free with Google sign-in: water math, 30-day food plan, power-outage playbook, budget buy list. Calm, practical, no fear.">
 <meta property="og:url" content="https://prepguide.mehyar.us/">
 <meta property="og:image" content="https://prepguide.mehyar.us/hero.jpg">
 <meta property="og:image:alt" content="PrepGuide — a household preparedness playbook">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="PrepGuide — Personalized survival playbook, free">
-<meta name="twitter:description" content="Free personalized 72-hour checklist. Full playbook free. Calm, practical, no fear.">
+<meta name="twitter:description" content="Free personalized 72-hour checklist. First 2 full playbooks free with Google sign-in. Calm, practical, no fear.">
 <meta name="twitter:image" content="https://prepguide.mehyar.us/hero.jpg">
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#14110b">
@@ -42,9 +42,9 @@
 {"@type":"Question","name":"What exactly do I get?","acceptedAnswer":{"@type":"Answer","text":"A personalized PDF playbook built for your household: your 72-hour kit checklist with quantities sized to your family, your water-storage math (gallons per day and for 72 hours), a 30-day food plan with quantities, a power-outage playbook (before / during / after), and a prioritized buy list matched to your budget tier."}},
 {"@type":"Question","name":"How is it personalized?","acceptedAnswer":{"@type":"Answer","text":"You answer 6 questions — household size, home type, region, and budget. The playbook's quantities, storage advice, regional hazards, and buy list are all generated for those answers. A family of five in a hurricane zone gets a different plan than a single renter in the Mountain West."}},
 {"@type":"Question","name":"Is this fear-mongering?","acceptedAnswer":{"@type":"Answer","text":"No. PrepGuide is deliberately calm and practical: checklists, math, and steps — no doom, no hype, no worst-case theater. Being prepared is just adulting with a plan."}},
-{"@type":"Question","name":"How do I receive my playbook?","acceptedAnswer":{"@type":"Answer","text":"Right after you claim it free you land on your private success page. The playbook is generated for you (usually a few minutes) and downloads as a print-ready PDF. A copy of your private link also arrives by email."}},
-{"@type":"Question","name":"What if I'm not happy with it?","acceptedAnswer":{"@type":"Answer","text":"It's free — no payment, nothing to refund. If your playbook has an error, email info@mehyar.us and we'll make it right."}},
-{"@type":"Question","name":"Do you keep my data?","acceptedAnswer":{"@type":"Answer","text":"We keep your email and intake answers only long enough to produce and deliver your playbook. We never sell data and never use your household details in marketing. No accounts, nothing to delete later — or email info@mehyar.us and we'll wipe it."}}
+{"@type":"Question","name":"How do I receive my playbook?","acceptedAnswer":{"@type":"Answer","text":"Sign in with Google, claim your playbook, and you land on your private success page. The playbook is generated for you (usually a few minutes) and downloads as a print-ready PDF. Bookmark your private link to re-download any time."}},
+{"@type":"Question","name":"What if I'm not happy with it?","acceptedAnswer":{"@type":"Answer","text":"Your first two playbooks are free with a Google account. After that a playbook is $37 one-time, and paid playbooks are final sale. If a playbook has an error, email info@mehyar.us and we'll make it right."}},
+{"@type":"Question","name":"Do you keep my data?","acceptedAnswer":{"@type":"Answer","text":"You sign in with Google, so we keep your Google email and name, your intake answers, and a per-account count of the playbooks you've built — only to produce and deliver your playbooks. We never sell data and never use your household details in marketing. Email info@mehyar.us any time and we'll wipe it."}}
 ]}
 </script>
 <script src="https://mehyar.us/msrc.js?v=2" defer></script>
@@ -54,6 +54,7 @@
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id=GTM-PZLMLZ5C" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
 <!-- End Google Tag Manager (noscript) -->
 
+<div class="aqua-band">PrepGuide · Personalized preparedness — calm, practical, no fear · Pantone Color of the Year 2027: Aqua Splash</div>
 <header class="site-header">
   <div class="inner">
     <a class="brand" href="index.html">Prep<span>Guide</span></a>
@@ -61,6 +62,7 @@
       <a href="#inside">What's inside</a>
       <a href="#get">Free checklist</a>
       <a href="#faq">FAQ</a>
+      <span id="auth-bar" class="auth-bar"></span>
       <a class="nav-cta" href="#buy">Get my playbook</a>
     </nav>
   </div>
@@ -74,12 +76,12 @@
     <h1>When the lights go out, you'll <span class="grad">know exactly what to do.</span></h1>
     <p class="hero-sub">Answer 6 quick questions about your household. Get a <strong>free personalized 72-hour checklist</strong> on the spot — then get your full survival playbook free.</p>
     <div class="hero-cta">
-      <a class="btn btn-primary" href="#get">Build my free checklist</a>
+      <a class="btn btn-hero-cta" href="#get">🛡️ Build My Emergency Plan — Free</a>
     </div>
     <div class="trust-row">
       <span>🏠 Sized to YOUR household</span>
-      <span>🆓 Free — email delivery</span>
-      <span>✔ No payment, no subscription</span>
+      <span>🆓 Free — sign in with Google</span>
+      <span>✔ First 2 playbooks free</span>
     </div>
   </section>
 
@@ -130,7 +132,7 @@
           <span class="tag">Delivered as PDF</span>
           <h3>Print-ready playbook</h3>
           <p class="pitch">One clean PDF. Stick it in a binder, on the fridge, or in your go-bag. Yours to keep, forever.</p>
-          <p class="price">Free <small>no payment · no subscription</small></p>
+          <p class="price">Free <small>first 2 playbooks · Google sign-in</small></p>
         </div>
       </article>
     </div>
@@ -156,6 +158,79 @@
     </div>
   </section>
 
+  <!-- ============ GUIDES ============ -->
+  <section id="guides">
+    <div class="eyebrow-wrap"><p class="eyebrow">Guides</p></div>
+    <h2 class="sec-title">Guides that get you ready.</h2>
+    <p class="sec-sub">Free reads from the PrepGuide library — start with the checklist, go as deep as you like.</p>
+    <div class="cards">
+      <article class="card reveal">
+        <div class="card-body">
+          <span class="tag">Start here</span>
+          <h3>The Best Preparedness Planner of 2027</h3>
+          <p class="pitch">How PrepGuide stacks up against generic checklists and subscription planners — and why the math is done for you.</p>
+          <p class="teaser"><a href="/best-preparedness-planner-2027/">Read the planner guide →</a></p>
+        </div>
+      </article>
+      <article class="card reveal">
+        <div class="card-body">
+          <span class="tag tag-free">Free checklist</span>
+          <h3>72-Hour Emergency Checklist</h3>
+          <p class="pitch">Water, food, light, warmth and documents for your whole household — plus the home protections that make an outage a non-event.</p>
+          <p class="teaser"><a href="/72-hour-ready/">Read the checklist guide →</a></p>
+        </div>
+      </article>
+      <article class="card reveal">
+        <div class="card-body">
+          <span class="tag">Outage help</span>
+          <h3>Outage Appliance Triage</h3>
+          <p class="pitch">Four checks to run before you call a repair tech when the power is out and an appliance starts acting up.</p>
+          <p class="teaser"><a href="/outage-appliance-triage/">Read the triage checklist →</a></p>
+        </div>
+      </article>
+      <article class="card reveal">
+        <div class="card-body">
+          <span class="tag">Watch · 40 seconds</span>
+          <h3>The Christmas Home-Ready Plan</h3>
+          <p class="pitch">The dusk check and the whole holiday week, walked through in one short video for older homeowners.</p>
+          <p class="teaser"><a href="/christmas-ready-video/">Watch the video guide →</a></p>
+        </div>
+      </article>
+      <article class="card reveal">
+        <div class="card-body">
+          <span class="tag">Holiday</span>
+          <h3>Ready for Christmas</h3>
+          <p class="pitch">A first-timer's guide to getting the house ready for Christmas week — hosting, travelling, winter weather coming.</p>
+          <p class="teaser"><a href="/ready-for-christmas/">Read the Christmas guide →</a></p>
+        </div>
+      </article>
+      <article class="card reveal">
+        <div class="card-body">
+          <span class="tag">Quiz</span>
+          <h3>Christmas Home Quiz</h3>
+          <p class="pitch">Four quick questions about heat, power, security and supplies — get a home-ready plan matched to your answers.</p>
+          <p class="teaser"><a href="/christmas-home-quiz/">Take the quiz →</a></p>
+        </div>
+      </article>
+      <article class="card reveal">
+        <div class="card-body">
+          <span class="tag">Holiday</span>
+          <h3>Christmas Host-Ready Checklist</h3>
+          <p class="pitch">Heat, power, security and a pro on call — the checklist for parents hosting family this Christmas.</p>
+          <p class="teaser"><a href="/christmas-host-ready/">Read the host checklist →</a></p>
+        </div>
+      </article>
+      <article class="card reveal">
+        <div class="card-body">
+          <span class="tag">Deals</span>
+          <h3>Black Friday Preparedness Deals</h3>
+          <p class="pitch">The preparedness buys actually worth making before winter: home security, backup heat, power and safer logins.</p>
+          <p class="teaser"><a href="/black-friday-ready-deals/">See the deals guide →</a></p>
+        </div>
+      </article>
+    </div>
+  </section>
+
   <!-- ============ HOW IT WORKS ============ -->
   <section id="how">
     <div class="eyebrow-wrap"><p class="eyebrow">How it works</p></div>
@@ -163,7 +238,7 @@
     <ol class="steps steps-visual">
       <li><span class="step-icon">📋</span><strong>Tell us about your household</strong><p>Six questions. Thirty seconds. Nobody's data leaves the building.</p></li>
       <li><span class="step-icon">✅</span><strong>Get your free 72-hour checklist</strong><p>Personalized to your people and your region — free, right on this page.</p></li>
-      <li><span class="step-icon">📕</span><strong>Get the full playbook — free</strong><p>Your complete PDF: water math, food plan, outage playbook, budget buy list.</p></li>
+      <li><span class="step-icon">📕</span><strong>Get the full playbook — free</strong><p>Sign in with Google (one click — that's the whole signup) and your complete PDF builds: water math, food plan, outage playbook, budget buy list.</p></li>
     </ol>
   </section>
 
@@ -244,12 +319,16 @@
         <p><strong>Get your full playbook — free</strong> — water-storage math for your household, 30-day food plan, power-outage playbook, and your prioritized budget buy list. Print-ready PDF, yours forever.</p>
       </div>
       <form class="buy-form" novalidate>
-        <input type="email" class="email-inline buy-email" placeholder="you@example.com" autocomplete="email" aria-label="Email for delivery">
-        <label class="consent"><input type="checkbox" class="buy-consent"> Email me my playbook and occasional preparedness tips. Free — no payment, unsubscribe anytime.</label>
-        <button type="submit" class="btn btn-primary buy-btn">Get my free playbook</button>
+        <div class="auth-line"></div>
+        <button type="submit" class="btn btn-primary buy-btn">Sign in with Google — Free</button>
         <div class="status buy-status" role="status"></div>
+        <div class="paywall" hidden>
+          <p>You've used your 2 free playbooks. One more is $37 one-time — yours forever, no subscription.</p>
+          <button type="button" class="btn btn-primary paywall-btn">Get another playbook — $37</button>
+          <div class="status paywall-status" role="status"></div>
+        </div>
       </form>
-      <p class="fine">Free with email delivery. Your private download link arrives on the success page and by email.</p>
+      <p class="fine">Free with Google sign-in. Your private download link is on the success page — bookmark it to re-download any time.</p>
     </div>
   </section>
 
@@ -261,9 +340,9 @@
       <details><summary>What exactly do I get?</summary><p>A personalized PDF playbook built for your household: your 72-hour kit checklist with quantities sized to your family, your water-storage math (gallons per day and for 72 hours), a 30-day food plan with quantities, a power-outage playbook (before / during / after), and a prioritized buy list matched to your budget tier.</p></details>
       <details><summary>How is it personalized?</summary><p>You answer 6 questions — household size, home type, region, and budget. The quantities, storage advice, regional hazard notes, and buy list are all generated for those answers. A family of five in a hurricane zone gets a different plan than a single renter in the Mountain West.</p></details>
       <details><summary>Is this fear-mongering?</summary><p>No. PrepGuide is deliberately calm and practical: checklists, math, and steps — no doom, no hype, no worst-case theater. Being prepared is just adulting with a plan.</p></details>
-      <details><summary>How do I receive my playbook?</summary><p>Right after you claim it free you land on your private success page. Your playbook is generated for you (usually within a few minutes) and downloads as a print-ready PDF. A copy of your private link also arrives by email.</p></details>
-      <details><summary>What if I'm not happy with it?</summary><p>It's free — no payment, nothing to refund. If your playbook has an error, email <a href="mailto:info@mehyar.us">info@mehyar.us</a> and we'll make it right.</p></details>
-      <details><summary>Do you keep my data?</summary><p>We keep your email and intake answers only long enough to produce and deliver your playbook. We never sell data and never use your household details in marketing. No accounts, nothing to delete later — or email <a href="mailto:info@mehyar.us">info@mehyar.us</a> and we'll wipe it.</p></details>
+      <details><summary>How do I receive my playbook?</summary><p>Sign in with Google, claim your playbook, and you land on your private success page. Your playbook is generated for you (usually within a few minutes) and downloads as a print-ready PDF. Bookmark your private link to re-download any time.</p></details>
+      <details><summary>What if I'm not happy with it?</summary><p>Your first two playbooks are free with a Google account. After that a playbook is $37 one-time, and paid playbooks are final sale. If a playbook has an error, email <a href="mailto:info@mehyar.us">info@mehyar.us</a> and we'll make it right.</p></details>
+      <details><summary>Do you keep my data?</summary><p>You sign in with Google, so we keep your Google email and name, your intake answers, and a per-account count of the playbooks you've built — only to produce and deliver your playbooks. We never sell data and never use your household details in marketing. Email <a href="mailto:info@mehyar.us">info@mehyar.us</a> any time and we'll wipe it.</p></details>
     </div>
   </section>
 
@@ -271,14 +350,18 @@
   <section class="final-cta" id="buy">
     <p class="eyebrow">Ready when you are</p>
     <h2>An hour from now, you could have the whole plan.</h2>
-    <p class="sec-sub">Full playbook <strong>free</strong>, yours forever. It's built from your answers above — tweak them first if you like, or <a href="#get">start with the free checklist</a>.</p>
+    <p class="sec-sub">Your first two full playbooks are <strong>free</strong> with Google sign-in. They're built from your answers above — tweak them first if you like, or <a href="#get">start with the free checklist</a>.</p>
     <form class="buy-form buy-form-final" novalidate>
-      <input type="email" class="email-inline buy-email" placeholder="you@example.com" autocomplete="email" aria-label="Email for delivery">
-      <label class="consent"><input type="checkbox" class="buy-consent"> Email me my playbook and occasional preparedness tips. Free — no payment, unsubscribe anytime.</label>
-      <button type="submit" class="btn btn-primary buy-btn">Get my free playbook</button>
+      <div class="auth-line"></div>
+      <button type="submit" class="btn btn-primary buy-btn">Sign in with Google — Free</button>
       <div class="status buy-status" role="status"></div>
+      <div class="paywall" hidden>
+        <p>You've used your 2 free playbooks. One more is $37 one-time — yours forever, no subscription.</p>
+        <button type="button" class="btn btn-primary paywall-btn">Get another playbook — $37</button>
+        <div class="status paywall-status" role="status"></div>
+      </div>
     </form>
-    <p class="fine">Free with email delivery. No account, no subscription, no payment.</p>
+    <p class="fine">Free with Google sign-in — your first two playbooks are free; after that, a playbook is $37 one-time.</p>
   </section>
 </main>
 
@@ -290,6 +373,7 @@
 <footer>
   <div class="inner">
     <span>© 2026 PrepGuide · A MehyarSoft product</span>
+    <span class="fine-print">PrepGuide is free with a Google account — your first two full playbooks are free; after that, a playbook is $37 one-time.</span>
     <span><a href="privacy.html">Privacy</a> · <a href="terms.html">Terms</a> · <a href="mailto:info@mehyar.us">info@mehyar.us</a></span>
   </div>
 </footer>

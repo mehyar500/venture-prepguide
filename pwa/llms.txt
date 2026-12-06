@@ -1,18 +1,19 @@
 # PrepGuide
 
-PrepGuide builds you a personalized emergency-preparedness playbook. Answer a few questions about your household and get a free 72-hour checklist instantly; the full playbook is $37 one-time.
+PrepGuide builds you a personalized emergency-preparedness playbook. Answer a few questions about your household and get a free 72-hour checklist instantly; sign in with Google to build the full playbook — your first two full playbooks are free, then $37 one-time.
 
 ## What you get
 
-- **Free teaser:** personalized 72-hour kit checklist + your household's water math.
-- **Full playbook ($37):** 72-hour kit checklist, water-storage math, 30-day food plan, power-outage playbook, and a prioritized buy list matched to your budget tier — delivered as a print-ready PDF.
+- **Free teaser (no sign-in):** personalized 72-hour kit checklist + your household's water math.
+- **Full playbook:** 72-hour kit checklist, water-storage math, 30-day food plan, power-outage playbook, and a prioritized buy list matched to your budget tier — delivered as a print-ready PDF. The free playbooks are the full version; free vs paid differs only in count (2 free), never features.
 
 ## How it works
 
 1. Fill in the intake form (household size, home type, region, budget).
 2. Get your free checklist instantly.
-3. Pay $37 through secure Stripe checkout.
+3. Sign in with Google (one click) and claim a free full playbook — the sign-in is the signup; no forms, no card.
 4. Your personalized PDF builds in a few minutes; download it from your private link.
+5. After your 2 free playbooks, additional playbooks are $37 one-time through secure Stripe checkout.
 
 ## Tone
 
@@ -26,6 +27,6 @@ Practical, calm, specific. Never fear-mongering.
 - Terms: https://prepguide.mehyar.us/terms.html
 - Support: info@mehyar.us
 
-## All sales final
+## Paid playbooks
 
 All sales are final.

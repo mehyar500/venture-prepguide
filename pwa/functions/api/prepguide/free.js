@@ -1,22 +1,24 @@
 // functions/api/prepguide/free.js
-// POST /api/prepguide/free — FREE_MODE capture gate for the full playbook.
-// Body: { email, consent, name?, adults, kids, pets, home_type, region,
-//         budget_tier } (intake may also arrive nested under .intake/.params)
+// POST /api/prepguide/free — FREEMIUM gated claim for the full playbook.
+// Session required (Sign in with Google — the sign-in IS the capture; the
+// email comes from the verified session, never the body). Body: the intake
+// { adults, kids, pets, home_type, region, budget_tier } (may arrive nested
+// under .intake/.params).
 //
-// Validates email + consent, screens user text for injection patterns
-// (user content is data only), validates the intake with the shared
-// enum/range validator, enforces per-IP / per-email / global daily caps
-// counted in prepguide_free_claims, records the capture in
-// subscribers_global (brand 'prepguide'), then creates a free order in
-// prepguide_orders (status 'paid', synthetic negative payment_id — no
-// Stripe payment exists) in the exact shape generate.js reads:
-// inputs_json = {"inputs": {...}} and no billing_payments row, so
-// generate.js falls back to inputs_json. Returns the order's access token;
-// the client lands on success.html?token=...&free=1 and drives
-// /api/prepguide/generate exactly like a paid order. Paid checkout stays
-// intact behind FREE_MODE.
-import { FREE_MODE, LIMITS, looksLikeInjection, json, sha256Hex, clientIp, validEmail, randomToken } from "../../_lib/free.js";
+// Entitlement order: covered (a real paid order, payment_id > 0) → serve
+// uncounted · free allowance (FREE_USES, default 2 full playbooks, counted
+// in product_usage action 'playbook') → serve + usage row · else 402
+// paywall on the pre-existing $37 tier (SKU prepguide-playbook, hub
+// checkout — the paid Stripe path in app.js is untouched behind FREE_MODE).
+// Silent backstops behind the meter, counted in prepguide_free_claims:
+// per-account 3/day, per-IP 10/day, global 300/day. Injection screen first,
+// unchanged patterns (user content is data only); intake is enum-validated
+// by the shared validator. Free orders land in prepguide_orders (status
+// 'paid', synthetic negative payment_id — no Stripe payment exists) in the
+// exact shape generate.js reads; success.html?free=1 drives generate.
+import { FREE_MODE, LIMITS, looksLikeInjection, json, sha256Hex, clientIp, randomToken } from "../../_lib/free.js";
 import { validateIntake } from "../../_lib/validate.js";
+import { readAccountSession, entitlement, recordUse, USE_ACTION, COVERED_ACTION } from "../_gate.js";
 
 export async function onRequestPost({ request, env }) {
   if (!FREE_MODE) return json({ ok: false, error: "free_mode_off" }, 404);
@@ -27,19 +29,17 @@ export async function onRequestPost({ request, env }) {
   try { body = await request.json(); } catch { return json({ ok: false, error: "bad_json" }, 400); }
   body = body && typeof body === "object" ? body : {};
 
-  const email = String(body.email || "").trim().toLowerCase();
-  const name = String(body.name || "").trim();
-  const consent = body.consent === true;
-
   // Injection screen first: canned probes are rejected inert, before any
-  // validation oracle or DB write. Intake fields are enum-validated below;
-  // free-text surfaces here are email + optional name.
-  if (looksLikeInjection(email) || looksLikeInjection(name)) {
+  // session oracle or DB write. The only free-text surface left is an
+  // optional display name; the intake itself is enum-validated below.
+  const name = String(body.name || "").trim();
+  if (looksLikeInjection(name) || name.length > 80) {
     return json({ ok: false, error: "input_rejected" }, 400);
   }
-  if (name.length > 80) return json({ ok: false, error: "input_rejected" }, 400);
-  if (!validEmail(email)) return json({ ok: false, error: "invalid_email" }, 400);
-  if (!consent) return json({ ok: false, error: "consent_required" }, 400);
+
+  const session = await readAccountSession(request, env);
+  if (!session) return json({ ok: false, error: "signin_required" }, 401);
+  const email = session.email;
 
   const intakeRaw = (body.intake && typeof body.intake === "object" && body.intake)
     || (body.params && typeof body.params === "object" && body.params)
@@ -56,6 +56,20 @@ export async function onRequestPost({ request, env }) {
   const dayStart = new Date(); dayStart.setUTCHours(0, 0, 0, 0);
   const since = dayStart.toISOString();
 
+  // Entitlement BEFORE the backstops: the paywall is the user-facing
+  // control; backstops only gate actual serves (and must never block a
+  // covered buyer or shadow the paywall with a 429).
+  const ent = await entitlement(db, env, email);
+  if (!ent.covered && ent.uses >= ent.free_uses) {
+    return json({
+      ok: false, error: "paywall", uses_used: ent.uses, free_uses: ent.free_uses,
+      buy: [{ product_id: "prepguide-playbook", price: 37 }],
+    }, 402);
+  }
+
+  // Silent backstops (never the user-facing limit — the paywall is). The
+  // per-account / per-IP budgets gate free serves; covered accounts paid,
+  // so only the global AI-spend breaker applies to them.
   const counts = await db.prepare(
     `SELECT
        (SELECT COUNT(*) FROM prepguide_free_claims WHERE email=? AND claimed_at>=?) AS email_n,
@@ -63,10 +77,10 @@ export async function onRequestPost({ request, env }) {
        (SELECT COUNT(*) FROM prepguide_free_claims WHERE claimed_at>=?) AS global_n`
   ).bind(email, since, ipHash, since, since).first();
 
-  if ((counts?.email_n ?? 0) >= LIMITS.perEmailPerDay) {
+  if (!ent.covered && (counts?.email_n ?? 0) >= LIMITS.perEmailPerDay) {
     return json({ ok: false, error: "rate_limited", reason: "per_email_day", limit: "per_email_day", max: LIMITS.perEmailPerDay }, 429);
   }
-  if ((counts?.ip_n ?? 0) >= LIMITS.perIpPerDay) {
+  if (!ent.covered && (counts?.ip_n ?? 0) >= LIMITS.perIpPerDay) {
     return json({ ok: false, error: "rate_limited", reason: "per_ip_day", limit: "per_ip_day", max: LIMITS.perIpPerDay }, 429);
   }
   if ((counts?.global_n ?? 0) >= LIMITS.globalPerDay) {
@@ -92,10 +106,14 @@ export async function onRequestPost({ request, env }) {
        VALUES (?, 'prepguide-playbook', ?, ?, 'paid', ?)`
     ).bind(paymentId, email, JSON.stringify({ inputs: intake }), token),
   ]);
+  await recordUse(db, email, ent.covered ? COVERED_ACTION : USE_ACTION, { token_hint: token.slice(0, 6) });
+  const after = await entitlement(db, env, email);
 
   return json({
     ok: true,
     free: true,
+    covered: ent.covered,
+    uses_used: after.uses, free_uses: after.free_uses, uses_left: after.left,
     token,
     success_url: `/success.html?token=${token}&free=1`,
   });

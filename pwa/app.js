@@ -1,7 +1,9 @@
-/* PrepGuide app.js — intake, teaser, free claim + legacy checkout.
- * FREE since 2026-12-01 (free sweep): FREE_MODE on — the buy forms are free
- * claim forms posting to /api/prepguide/free (email capture gate). The paid
- * Stripe checkout path below is kept intact behind the flag for reversal. */
+/* PrepGuide app.js — intake, teaser, freemium claim + legacy checkout.
+ * FREEMIUM since 2026-12-03 (free sweep retrofit): FREE_MODE on — the buy
+ * forms are sign-in-gated claim forms posting to /api/prepguide/free (the
+ * Google sign-in IS the capture; 2 free full playbooks, then the $37
+ * paywall). The paid Stripe checkout path below is kept intact behind
+ * the flag for reversal and powers the paywall panel. */
 (function () {
   "use strict";
 
@@ -115,45 +117,121 @@
     });
   }
 
-  // ---------- free claim (FREE_MODE: wires every form.buy-form) ----------
+  // ---------- freemium claim (FREE_MODE: Google sign-in gate) ----------
+  // The sign-in IS the capture: no typed email, no consent checkbox. An
+  // anonymous visitor's one obvious action is "Sign in with Google — Free";
+  // a signed-in user sees their email + free playbooks left + one claim
+  // button; at the limit the quiet paywall panel offers the $37 checkout.
+  var authState = null; // null = loading, false = anonymous, object = /api/auth/me
+
+  function refreshAuth() {
+    return fetch("/api/auth/me", { cache: "no-store" })
+      .then(function (r) { return r.json(); })
+      .then(function (me) {
+        authState = me && me.signed_in ? me : false;
+        renderAuth();
+        return authState;
+      })
+      .catch(function () { authState = false; renderAuth(); return false; });
+  }
+
+  function renderAuth() {
+    var bar = $("auth-bar");
+    if (bar) {
+      if (authState) {
+        bar.innerHTML = '<span class="auth-who">' + esc(authState.email) + '</span>' +
+          (authState.covered ? '<span class="auth-left">Playbook owner</span>'
+            : '<span class="auth-left">' + authState.uses_left + ' free playbook' + (authState.uses_left === 1 ? '' : 's') + ' left</span>') +
+          ' <button type="button" class="auth-out" id="auth-signout">Sign out</button>';
+        var out = $("auth-signout");
+        if (out) out.addEventListener("click", function () {
+          fetch("/api/auth/signout", { method: "POST" }).then(function () { window.location.reload(); });
+        });
+      } else {
+        bar.innerHTML = '<a class="auth-in" href="/api/oauth/google?next=/">Sign in with Google</a>';
+      }
+    }
+    document.querySelectorAll("form.buy-form").forEach(function (form) {
+      var line = form.querySelector(".auth-line");
+      var btn = form.querySelector(".buy-btn");
+      if (!btn) return;
+      if (authState) {
+        if (line) line.innerHTML = '<span class="auth-who">' + esc(authState.email) + '</span>' +
+          (authState.covered ? ' <span class="auth-left">· playbook owner — builds are unlimited</span>'
+            : ' <span class="auth-left">· ' + authState.uses_left + ' free playbook' + (authState.uses_left === 1 ? '' : 's') + ' left</span>');
+        btn.textContent = "Get my free playbook";
+      } else {
+        if (line) line.innerHTML = "";
+        btn.textContent = "Sign in with Google — Free";
+      }
+    });
+  }
+
   function wireFreeForm(form) {
-    var emailEl = form.querySelector(".buy-email");
-    var consentEl = form.querySelector(".buy-consent");
     var btn = form.querySelector(".buy-btn");
     var statusEl = form.querySelector(".buy-status");
-    if (!emailEl || !btn || !statusEl) return;
+    var paywall = form.querySelector(".paywall");
+    var payBtn = form.querySelector(".paywall-btn");
+    var payStatus = form.querySelector(".paywall-status");
+    if (!btn || !statusEl) return;
+    if (payBtn) payBtn.addEventListener("click", function () {
+      payBtn.disabled = true;
+      if (payStatus) { payStatus.className = "status busy"; payStatus.textContent = "Starting secure checkout…"; }
+      fetch(CHECKOUT_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          product_id: PRODUCT_ID,
+          email: authState ? authState.email : "",
+          params: readIntake(),
+          success_url: "https://prepguide.mehyar.us/success.html",
+          cancel_url: "https://prepguide.mehyar.us/#get",
+        }),
+      })
+        .then(function (r) { return r.json().then(function (d) { return { body: d }; }); })
+        .then(function (res) {
+          var d = res.body;
+          if (!d.ok || !d.checkout_url) {
+            payBtn.disabled = false;
+            if (payStatus) { payStatus.className = "status error"; payStatus.textContent = "Couldn't start checkout — please try again."; }
+            return;
+          }
+          window.location.href = d.checkout_url;
+        })
+        .catch(function () {
+          payBtn.disabled = false;
+          if (payStatus) { payStatus.className = "status error"; payStatus.textContent = "Network hiccup — please try again."; }
+        });
+    });
     form.addEventListener("submit", function (e) {
       e.preventDefault();
-      var email = (emailEl.value || "").trim();
-      if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-        setStatus(statusEl, "error", "Enter your email so we can deliver your playbook.");
-        emailEl.focus();
-        return;
-      }
-      if (consentEl && !consentEl.checked) {
-        setStatus(statusEl, "error", "Please tick the consent box so we can email you your playbook.");
-        consentEl.focus();
+      if (!authState) {
+        window.location.href = "/api/oauth/google?next=" + encodeURIComponent("/#get");
         return;
       }
       btn.disabled = true;
       setStatus(statusEl, "busy", "Claiming your free playbook…");
-      var payload = readIntake();
-      payload.email = email;
-      payload.consent = consentEl ? !!consentEl.checked : true;
       fetch(FREE_URL, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify(readIntake()),
       })
         .then(function (r) { return r.json().then(function (d) { return { status: r.status, body: d }; }); })
         .then(function (res) {
           var d = res.body;
+          if (res.status === 402 || d.error === "paywall") {
+            btn.disabled = false;
+            setStatus(statusEl, "", "");
+            if (paywall) paywall.hidden = false;
+            refreshAuth();
+            return;
+          }
           if (!d.ok || !d.token) {
             btn.disabled = false;
             var msg = d.error === "rate_limited"
-              ? "You've hit today's free limit — please try again tomorrow."
-              : d.error === "consent_required"
-                ? "Please tick the consent box so we can email you your playbook."
+              ? "That's a lot of playbooks for one day — please try again tomorrow."
+              : d.error === "signin_required"
+                ? "Please sign in with Google first — one click, above."
                 : "Couldn't claim your playbook just now — please try again.";
             setStatus(statusEl, "error", msg);
             return;
@@ -214,6 +292,7 @@
   }
 
   document.querySelectorAll("form.buy-form").forEach(FREE_MODE ? wireFreeForm : wireBuyForm);
+  if (FREE_MODE) refreshAuth();
 
   var FRIENDLY = {
     invalid_email: "That email doesn't look right — double-check it?",

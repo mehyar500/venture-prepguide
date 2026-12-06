@@ -11,6 +11,12 @@
   --accent-soft: rgba(245, 158, 11, .12);
   --grad: linear-gradient(135deg, #f59e0b, #ea580c);
   --gold: #fbbf24;
+  /* Aqua Splash — Pantone 14-4812, Color of the Year 2027 (fleet token, locked) */
+  --aqua: #85CED1;
+  --aqua-deep: #0C3B3E;
+  --aqua-petrol: #10555A;
+  --aqua-lagoon: #1B7A80;
+  --aqua-mist: #D9F0F0;
   --ok: #34d399;
   --err: #fb7185;
   --radius: 16px;
@@ -386,3 +392,36 @@ footer a:hover { color: var(--accent); }
 /* Free-claim consent (free sweep, 2026-12-01) */
 .buy-form .consent, .buy-form-final .consent { display: flex; gap: 8px; align-items: flex-start; font-size: 13px; color: var(--muted); margin: 10px 0; text-align: left; cursor: pointer; }
 .buy-form .consent input, .buy-form-final .consent input { margin-top: 3px; }
+
+/* ---------- Aqua Splash letterhead band (Documents family, Mode 2) ----------
+   One aqua band at the top of the page with Splash Deep ink ON the band
+   (never aqua text on white, never white text on full aqua). Petrol carries
+   the footer; Aqua Mist tints the claim surfaces sparingly. */
+.aqua-band {
+  background: var(--aqua); color: var(--aqua-deep);
+  text-align: center; font-size: 13px; font-weight: 700; letter-spacing: .4px;
+  padding: 9px 16px;
+}
+.btn-hero-cta {
+  background: var(--aqua); color: var(--aqua-deep);
+  box-shadow: 0 10px 32px rgba(133, 206, 209, .35);
+  border: 2px solid var(--aqua-deep);
+}
+.btn-hero-cta:hover { opacity: .94; box-shadow: 0 12px 36px rgba(133, 206, 209, .45); }
+.hero { border-top: 6px solid var(--aqua); }
+.unlock-box { background: var(--aqua-mist); border-color: var(--aqua-lagoon); color: var(--aqua-deep); }
+.unlock-box p, .unlock-box .fine { color: var(--aqua-deep); }
+.auth-bar { display: inline-flex; align-items: center; gap: 8px; margin-left: 18px; font-size: 13px; }
+.auth-who { color: var(--text); font-weight: 600; }
+.auth-left { color: var(--muted); }
+.auth-in { color: var(--aqua) !important; font-weight: 700; }
+.auth-out { background: none; border: 1px solid var(--line); color: var(--muted); border-radius: 999px; padding: 4px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+.auth-line { font-size: 14px; margin-bottom: 4px; }
+.auth-line .auth-who { color: inherit; }
+.paywall { border: 1px solid var(--aqua-lagoon); border-radius: 14px; padding: 16px; margin-top: 6px; text-align: left; }
+.paywall p { margin: 0 0 12px; font-size: 15px; }
+footer { background: var(--aqua-petrol); border-top: 4px solid var(--aqua); }
+footer .inner { color: var(--aqua-mist); }
+footer a { color: var(--aqua-mist); }
+footer a:hover { color: var(--aqua); }
+footer .fine-print { flex-basis: 100%; font-size: 12px; }
